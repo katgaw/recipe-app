@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thanksgiving Recipe Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+        
+        .emoji {
+            text-align: center;
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+        
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        label {
+            color: #555;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+        
+        input[type="text"] {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .radio-option {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .radio-option:hover {
+            border-color: #667eea;
+            background-color: #f8f9ff;
+        }
+        
+        .radio-option input[type="radio"] {
+            margin-right: 10px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        .radio-option label {
+            cursor: pointer;
+            margin: 0;
+            flex-grow: 1;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .recipe-result {
+            margin-top: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 12px;
+            border-left: 5px solid #667eea;
+        }
+        
+        .recipe-result h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .recipe-result p {
+            color: #444;
+            line-height: 1.8;
+            font-size: 1em;
+        }
+        
+        .error {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #fee;
+            border: 1px solid #fcc;
+            border-radius: 8px;
+            color: #c33;
+        }
+        
+        .note {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #fff3cd;
+            border-radius: 8px;
+            font-size: 0.9em;
+            color: #856404;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="emoji">🦃</div>
+        <h1>Thanksgiving Recipe Generator</h1>
+        
+        <form method="post" action="/generate-recipe">
+            <div class="form-group">
+                <label for="api_key">OpenAI API Key:</label>
+                <input type="text" id="api_key" name="api_key" required 
+                       placeholder="sk-...">
+            </div>
+            
+            <div class="form-group">
+                <label>Dietary Preference:</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="no_restrictions" name="dietary_preference" 
+                               value="no_restrictions" checked>
+                        <label for="no_restrictions">No Restrictions 🍗</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="vegetarian" name="dietary_preference" 
+                               value="vegetarian">
+                        <label for="vegetarian">Vegetarian 🥗</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="vegan" name="dietary_preference" 
+                               value="vegan">
+                        <label for="vegan">Vegan 🌱</label>
+                    </div>
+                </div>
+            </div>
+            
+            <button type="submit">Generate Recipe</button>
+        </form>
+        
+        {% if recipe %}
+        <div class="recipe-result">
+            <h2>Your Thanksgiving Recipe:</h2>
+            <p>{{ recipe }}</p>
+        </div>
+        {% endif %}
+        
+        {% if error %}
+        <div class="error">
+            {{ error }}
+        </div>
+        {% endif %}
+        
+        <div class="note">
+            🔒 Your API key is only used for this request and is not stored.
+        </div>
+    </div>
+</body>
+</html>
+
